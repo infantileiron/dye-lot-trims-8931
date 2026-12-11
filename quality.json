@@ -17,6 +17,7 @@
         "tests/test_entry_points.py::HttpTests.test_auth_role_gates_edit_and_audit",
         "tests/test_entry_points.py::HttpTests.test_live_query_and_structured_validation",
         "tests/test_entry_points.py::HttpTests.test_invalid_content_type_and_duplicate_url_parameter",
+        "tests/test_entry_points.py::HttpTests.test_colorway_report_and_pickup_plan_endpoints",
         "tests/test_entry_points.py::CliTests.test_cli_demo_seeds_and_returns_structured_case_results",
         "tests/test_entry_points.py::CliTests.test_cli_reads_stdin_and_returns_json_errors"
       ]
@@ -117,6 +118,26 @@
         "tests/test_domain.py::TrimTests.test_nearby_metal_track_never_substitutes_coil_track",
         "tests/test_domain.py::TrimTests.test_permission_required_for_quality_lock"
       ]
+    },
+    {
+      "name": "配色成效与提货排位",
+      "paths": [
+        "app/workshop.py",
+        "app/domain/report.py"
+      ],
+      "tests": [
+        "tests/test_report.py::ColorwayReportTests.test_identical_hand_rates_standardize_to_zero_not_pooled_drop",
+        "tests/test_report.py::ColorwayReportTests.test_effect_tracks_a_real_per_hand_change",
+        "tests/test_report.py::ColorwayReportTests.test_receipt_retry_is_idempotent_and_conflicting_amount_is_rejected",
+        "tests/test_report.py::ColorwayReportTests.test_late_receipt_reconciles_old_version_and_keeps_effect_zero",
+        "tests/test_report.py::ColorwayReportTests.test_unknown_order_and_over_reported_pieces_are_rejected",
+        "tests/test_report.py::ColorwayReportTests.test_concurrent_reads_stay_internally_consistent_under_peak_volume",
+        "tests/test_report.py::ColorwayReportTests.test_peak_volume_reads_stay_within_p95_budget",
+        "tests/test_report.py::PickupPlanTests.test_equal_rates_make_versions_equivalent_and_dispatch_second_store",
+        "tests/test_report.py::PickupPlanTests.test_trial_rates_prefer_the_version_that_honors_the_reservation",
+        "tests/test_report.py::PickupPlanTests.test_plan_is_snapshot_consistent_with_report",
+        "tests/test_report.py::PickupPlanTests.test_invalid_plan_requests_are_rejected"
+      ]
     }
   ],
   "pitfalls": [
@@ -155,6 +176,18 @@
     {
       "risk": "游标翻页期间的新变化打乱当前批次复核",
       "test": "tests/test_deltas.py::DeltaTests.test_page_bounds_do_not_move_with_new_writes"
+    },
+    {
+      "risk": "两版左右开占比不同时合并完工率反転，误报换版下降",
+      "test": "tests/test_report.py::ColorwayReportTests.test_identical_hand_rates_standardize_to_zero_not_pooled_drop"
+    },
+    {
+      "risk": "完工回执断线重试重复计数或串到错误版本",
+      "test": "tests/test_report.py::ColorwayReportTests.test_late_receipt_reconciles_old_version_and_keeps_effect_zero"
+    },
+    {
+      "risk": "并发读报表时两版完工数与成效取自不同时刻的回执",
+      "test": "tests/test_report.py::ColorwayReportTests.test_concurrent_reads_stay_internally_consistent_under_peak_volume"
     }
   ]
 }

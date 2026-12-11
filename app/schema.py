@@ -1,4 +1,4 @@
-VERSION = 1
+VERSION = 2
 
 SCHEMA = """
 CREATE TABLE IF NOT EXISTS documents (
@@ -79,4 +79,18 @@ CREATE TABLE IF NOT EXISTS responses (
 CREATE INDEX IF NOT EXISTS changes_by_document ON changes(document_id, change_no DESC);
 CREATE INDEX IF NOT EXISTS impression_actor ON impressions(actor, generation);
 CREATE INDEX IF NOT EXISTS journal_generation ON journal(generation, event DESC);
+CREATE TABLE IF NOT EXISTS workshop_orders (
+    id TEXT PRIMARY KEY,
+    colorway TEXT NOT NULL CHECK(colorway IN ('old','new')),
+    hand TEXT NOT NULL CHECK(hand IN ('left','right')),
+    quantity INTEGER NOT NULL CHECK(quantity >= 0)
+);
+CREATE TABLE IF NOT EXISTS workshop_receipts (
+    receipt_no INTEGER PRIMARY KEY AUTOINCREMENT,
+    order_id TEXT NOT NULL REFERENCES workshop_orders(id),
+    completed INTEGER NOT NULL CHECK(completed >= 0),
+    registered TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP
+);
+CREATE INDEX IF NOT EXISTS workshop_orders_split ON workshop_orders(colorway, hand);
+CREATE UNIQUE INDEX IF NOT EXISTS workshop_receipts_once ON workshop_receipts(order_id);
 """

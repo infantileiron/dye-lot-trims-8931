@@ -1,0 +1,6 @@
+{
+  "stores": [
+    {"id": "甲店", "batch": {"left": 80, "right": 20}, "line": 70},
+    {"id": "乙店", "batch": {"left": 20, "right": 80}, "line": 30}
+  ]
+}

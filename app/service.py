@@ -1,4 +1,4 @@
-from app import deltas, feedback, inventory, journal, observability, policies, release_checks, releases
+from app import deltas, feedback, inventory, journal, observability, policies, release_checks, releases, workshop
 from app.access import Actor
 from app.db import Store
 from app.domain.contracts import COMMANDS, DEMOS, OTHER_POLICY, POLICY, PROFILE, RECORDS
@@ -75,6 +75,32 @@ class CatalogService:
         actor.require("feedback")
         with self.store.transaction(write=True) as db:
             return feedback.record(db, actor.name, payload)
+
+    def colorway_report(self, actor):
+        actor.require("search")
+        with self.store.transaction() as db:
+            return workshop.colorway_report(db)
+
+    def register_receipt(self, actor, payload):
+        actor.require("workflow")
+        with self.store.transaction(write=True) as db:
+            return workshop.register_receipt(db, payload)
+
+    def seed_orders(self, actor, payload):
+        actor.require("edit")
+        payload = object_value(payload)
+        with self.store.transaction(write=True) as db:
+            return workshop.seed_orders(db, payload.get("orders"))
+
+    def pickup_plan(self, actor, payload):
+        actor.require("search")
+        payload = object_value(payload)
+        with self.store.transaction() as db:
+            # One read transaction so both versions and every hand come from the
+            # same instant of registered receipts.
+            if "rates" in payload:
+                return workshop.pickup_plan(db, payload.get("stores"), payload["rates"])
+            return workshop.plan_pickup(db, payload.get("stores"))
 
     def edit(self, actor, action, body, key):
         actor.require("publish" if action in {"publish", "rollback"} else

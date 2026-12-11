@@ -51,6 +51,8 @@ def command_handler(args, service, actor):
         return {"events": service.events(actor, args.after)}
     if command == "measurements":
         return service.measurements(actor, args.generation)
+    if command == "colorway-report":
+        return service.colorway_report(actor)
     body = input_file(args.input)
     if command == "search":
         return service.search(actor, body, args.observe)
@@ -58,6 +60,12 @@ def command_handler(args, service, actor):
         return service.preview(actor, body)
     if command == "feedback":
         return service.add_feedback(actor, body)
+    if command == "receipt":
+        return service.register_receipt(actor, body)
+    if command == "seed-orders":
+        return service.seed_orders(actor, body)
+    if command == "pickup-plan":
+        return service.pickup_plan(actor, body)
     return service.edit(actor, command, body, args.key)
 
 

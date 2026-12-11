@@ -55,6 +55,8 @@ def dispatch_get(service, actor, path, query):
         return {"events": service.events(actor, query_integer(query, "after", 0))}
     if path == "/v1/measurements":
         return service.measurements(actor, query_integer(query, "generation"))
+    if path == "/v1/colorway-report":
+        return service.colorway_report(actor)
     raise Missing("No such endpoint")
 
 
@@ -65,6 +67,12 @@ def dispatch_post(service, actor, path, payload, key):
         return service.preview(actor, payload)
     if path == "/v1/feedback":
         return service.add_feedback(actor, payload)
+    if path == "/v1/receipt":
+        return service.register_receipt(actor, payload)
+    if path == "/v1/orders":
+        return service.seed_orders(actor, payload)
+    if path == "/v1/pickup-plan":
+        return service.pickup_plan(actor, payload)
     commands = {"ingest", "stage", "publish", "rollback", "operate"}
     prefix = "/v1/"
     if path.startswith(prefix) and path[len(prefix):] in commands:

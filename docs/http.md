@@ -19,6 +19,10 @@
 | POST | /v1/operate | command、payload、expected_generation |
 | GET | /v1/audit | after |
 | GET | /v1/measurements | generation |
+| POST | /v1/orders | orders 数组，导入已确认的车间工单（id、colorway、hand、quantity） |
+| POST | /v1/receipt | order_id、completed，登记完工回执；同单同量重放不重复计数 |
+| GET | /v1/colorway-report | 分左右开的配色完工统计，按开向直接标准化给出换版变化 |
+| POST | /v1/pickup-plan | stores 数组（甲店在前）；可选 rates 覆盖，给出建议版本、留位店与另一店缺口 |
 
 变更请求需指定 Idempotency-Key。同账号使用相同键重放内容会读回原结果。换内容须换键。
 输入错误、未授权、版本冲突分别返回 400、401/403、409。错误响应带 error 和 message。

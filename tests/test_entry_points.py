@@ -73,6 +73,27 @@ class HttpTests(CatalogCase):
         status, _, _ = self.request("GET", "/v1/audit?after=1&after=2", PUBLISH_TOKEN)
         self.assertEqual(status, 400)
 
+    def test_colorway_report_and_pickup_plan_endpoints(self):
+        orders = [{"id": "old-left", "colorway": "old", "hand": "left", "quantity": 1},
+                  {"id": "old-right", "colorway": "old", "hand": "right", "quantity": 1},
+                  {"id": "new-left", "colorway": "new", "hand": "left", "quantity": 1},
+                  {"id": "new-right", "colorway": "new", "hand": "right", "quantity": 1}]
+        self.assertEqual(self.request("POST", "/v1/orders", EDIT_TOKEN, {"orders": orders})[0], 200)
+        for order in ("old-left", "old-right"):
+            self.assertEqual(self.request("POST", "/v1/receipt", VIEW_TOKEN,
+                                          {"order_id": order, "completed": 1})[0], 200)
+        replay = self.request("POST", "/v1/receipt", VIEW_TOKEN, {"order_id": "old-left", "completed": 1})
+        self.assertEqual((replay[0], replay[2]["recorded"]), (200, False))
+        report = self.request("GET", "/v1/colorway-report", VIEW_TOKEN)
+        self.assertEqual(report[0], 200)
+        self.assertEqual(report[2]["versions"]["old"]["completed"], 2)
+        stores = [{"id": "A", "batch": {"left": 80, "right": 20}, "line": 70},
+                  {"id": "B", "batch": {"left": 20, "right": 80}, "line": 30}]
+        plan = self.request("POST", "/v1/pickup-plan", VIEW_TOKEN, {"stores": stores})
+        self.assertEqual(plan[0], 200)
+        self.assertIn(plan[2]["recommended_version"], ("old", "new"))
+        self.assertIn("other_shortfall", plan[2])
+
 
 class CliTests(CatalogCase):
     def run_cli(self, *args, input_json=None):

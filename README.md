@@ -24,6 +24,21 @@ python3 -m unittest
 正常样例首条结果为 `RL-411`。异常样例命令报告结构化输入错误。
 可在已配置 pytest 的测试环境中运行 `pytest -q`。
 
+## 配色成效与提货排位
+
+交班报表按开向（左开、右开）分别统计两版完工，再以两版合计工单量作标准人口做**直接标准化**，
+得到换版带来的完工变化。合并完工率会因两版左右开占比不同而反转，不能用来比较版本。
+完工件数只累加车间已登记的回执，断线重试按单号去重，晚到回执仍记在所属版本。
+
+同一份回执数据用于排明天的快取位：两店同刻到达只有一个位，甲店为已确认预约（需 ≥70 件才留位），
+乙店为当天往返专车（需 ≥30 件才值得走）。计划同时给出「优先甲店预约」和「优先乙店专车」两种读法，
+默认先兑现甲店；报表标明建议版本、留位门店，以及改约门店预计离自身提货线还差几件。
+
+```sh
+python3 -m app --actor viewer --role viewer colorway-report
+python3 -m app --actor viewer --role viewer pickup-plan examples/pickup-plan.json
+```
+
 ## 业务流程
 
 - 08:00 导出 20 件夹克的齿型与洗后色测。
@@ -66,11 +81,13 @@ app/                  Python 应用入口、命令和 HTTP 服务
   mutations.py        在同一事务内执行领域操作和重新发布
   feedback.py        曝光与反馈登记
   journal.py         幂等回执和审计事件
+  workshop.py         车间工单、完工回执与提货排位
   domain/            本业务查询、写入规则与演示数据
     contracts.py    项目约定、演示数据和可用操作
     engine.py       在线检索、推荐或答案选择
     workflow.py     业务变更校验及生成记录变更
     colorways.py     查询和写入共用的业务规则
+    report.py       配色成效直接标准化与提货位建议
 tests/               unittest 业务规则、并发、发布与端到端测试
 examples/            正常查询、异常查询和上线操作 JSON
 docs/                HTTP 合约和发布运行说明
